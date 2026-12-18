@@ -1,9 +1,8 @@
 {
   "name": "action-catalog-sync",
   "version": "0.0.1",
-  "private": true,
-  "description": "A GitHub template used by Storm Software for minimal/single project repositories",
-  "keywords": ["github-action", "storm-software"],
+  "description": "A GitHub Action that syncs a repository's catalog-info.yaml to the Storm Software catalog.",
+  "keywords": ["github-action", "catalog", "storm-software"],
   "homepage": "https://stormsoftware.com",
   "bugs": "https://github.com/storm-software/action-catalog-sync/issues",
   "repository": {
@@ -57,11 +56,13 @@
     "@storm-software/pnpm-tools": "catalog:",
     "@storm-software/prettier": "catalog:",
     "@storm-software/tsconfig": "catalog:",
+    "@types/node": "catalog:",
     "copyfiles": "catalog:",
     "eslint": "catalog:",
     "lefthook": "catalog:",
     "prettier": "catalog:",
     "rimraf": "catalog:",
+    "tsdown": "catalog:",
     "unrs-resolver": "catalog:",
     "zx": "catalog:"
   },
@@ -70,5 +71,10 @@
     "node": ">=26.3.0",
     "pnpm": ">=11.1.2"
   },
-  "triggerEmptyDevReleaseByIncrementingThisNumber": 0
+  "triggerEmptyDevReleaseByIncrementingThisNumber": 0,
+  "type": "module",
+  "dependencies": {
+    "@actions/core": "catalog:",
+    "yaml": "catalog:"
+  }
 }

@@ -1,0 +1,46 @@
+# Docs: https://docs.github.com/en/actions/creating-actions/creating-a-composite-action
+# The calling job needs `permissions: id-token: write`: the run's OIDC token is
+# exchanged for a catalog-worker token, so no secret is stored anywhere.
+
+name: "Storm Software - Catalog Sync"
+description: "Pushes a repository's catalog-info.yaml to the Storm Software catalog as one location's descriptors."
+author: "sullivanpj"
+
+branding:
+  icon: "book-open"
+  color: "gray-dark"
+
+inputs:
+  location-id:
+    description: "The catalog location this repository pushes (it must name this repository as a pusher)."
+    required: true
+  file:
+    description: "Path to the catalog descriptor file."
+    required: false
+    default: "catalog-info.yaml"
+  fail-on-error:
+    description: "Fail the step when the sync is refused, instead of only warning."
+    required: false
+    default: "false"
+  catalog-url:
+    description: "Base URL of the catalog service."
+    required: false
+    default: "https://catalog.stormsoftware.com"
+  auth-url:
+    description: "Base URL of the auth issuer that exchanges the OIDC token."
+    required: false
+    default: "https://stormsoftware.com/api/v1/auth"
+
+outputs:
+  created:
+    description: "Descriptors created."
+  updated:
+    description: "Descriptors updated."
+  deleted:
+    description: "Descriptors deleted."
+  unchanged:
+    description: "Descriptors unchanged."
+
+runs:
+  using: "node24"
+  main: "dist/index.js"

@@ -17,7 +17,13 @@
 </div>
 <br />
 
-A GitHub template used by Storm Software for minimal/single project repositories
+A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog-worker token, so the calling job needs `permissions: id-token: write` and no stored secret.
+
+```yaml
+- uses: storm-software/action-catalog-sync@main
+  with:
+    location-id: <catalog location id>
+```
 
 <h3 align="center">💻 Visit <a href="https://stormsoftware.com" target="_blank">stormsoftware.com</a> to stay up to date with this developer</h3>
 <br />
@@ -67,7 +73,13 @@ A GitHub template used by Storm Software for minimal/single project repositories
 
 # Quick Features
 
-A GitHub template used by Storm Software for minimal/single project repositories
+A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog-worker token, so the calling job needs `permissions: id-token: write` and no stored secret.
+
+```yaml
+- uses: storm-software/action-catalog-sync@main
+  with:
+    location-id: <catalog location id>
+```
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
 <br />

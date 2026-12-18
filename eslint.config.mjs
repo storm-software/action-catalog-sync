@@ -1,11 +1,11 @@
 /* -------------------------------------------------------------------
 
-             🗲 Storm Software - Minimal Template
+          🗲 Storm Software - Action Catalog Sync
 
- This code was released as part of the Minimal Template project. Minimal Template
+ This code was released as part of the Action Catalog Sync project. Action Catalog Sync
  is maintained by Storm Software under the Apache-2.0 license, and is
  free for commercial and private use. For more information, please visit
- our licensing page at https://stormsoftware.com/licenses/projects/action-catalog-sync.
+ our licensing page at https://stormsoftware.com/licenses/projects/Action Catalog Sync.
 
  Website:                  https://stormsoftware.com
  Repository:               https://github.com/storm-software/action-catalog-sync
@@ -22,7 +22,7 @@ Error.stackTraceLimit = Number.POSITIVE_INFINITY;
 
 /** @type {import('eslint').Linter.Config[]} */
 export default defineConfig({
-  name: "Catalog Sync Action",
+  name: "Action Catalog Sync",
   nx: false,
   typescript: false,
   tsdoc: false,
