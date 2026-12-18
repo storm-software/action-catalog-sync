@@ -33,7 +33,7 @@ jobs:
       contents: write
       id-token: write
     if:
-      github.repository == 'storm-software/minimal-template' && (github.ref ==
+      github.repository == 'storm-software/action-catalog-sync' && (github.ref ==
       'refs/heads/main' || github.ref == 'refs/heads/next' || github.ref ==
       'refs/heads/experimental')
     steps:

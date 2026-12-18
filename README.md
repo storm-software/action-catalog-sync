@@ -75,7 +75,7 @@ A GitHub template used by Storm Software for minimal/single project repositories
 # Getting Started
 
 Once the code is pulled locally, open a command prompt and run `pnpm install` in
-the root repo directory (/minimal-template).
+the root repo directory (/action-catalog-sync).
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
 <br />

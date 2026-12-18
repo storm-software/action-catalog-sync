@@ -1,11 +1,10 @@
 { pkgs, ... }:
 {
-  name = "storm-software/minimal-template";
+  name = "storm-software/action-catalog-sync";
 
   dotenv.enable = true;
   dotenv.filename = [
     ".env"
-    ".env.local"
   ];
   dotenv.disableHint = true;
 

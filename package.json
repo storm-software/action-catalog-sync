@@ -1,14 +1,14 @@
 {
-  "name": "minimal-template",
+  "name": "action-catalog-sync",
   "version": "0.0.1",
   "private": true,
   "description": "A GitHub template used by Storm Software for minimal/single project repositories",
-  "keywords": ["github-action", "devenv", "storm-software"],
+  "keywords": ["github-action", "storm-software"],
   "homepage": "https://stormsoftware.com",
-  "bugs": "https://github.com/storm-software/minimal-template/issues",
+  "bugs": "https://github.com/storm-software/action-catalog-sync/issues",
   "repository": {
     "type": "github",
-    "url": "https://github.com/storm-software/minimal-template.git"
+    "url": "https://github.com/storm-software/action-catalog-sync.git"
   },
   "funding": {
     "type": "github",
