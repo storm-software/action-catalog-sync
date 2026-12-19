@@ -1,6 +1,6 @@
 # Docs: https://docs.github.com/en/actions/creating-actions/creating-a-composite-action
 # The calling job needs `permissions: id-token: write`: the run's OIDC token is
-# exchanged for a catalog-worker token, so no secret is stored anywhere.
+# exchanged for a catalog token, so no secret is stored anywhere.
 
 name: "Storm Software - Catalog Sync"
 description: "Pushes a repository's catalog-info.yaml to the Storm Software catalog as one location's descriptors."
