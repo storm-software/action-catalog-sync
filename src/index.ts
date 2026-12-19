@@ -50,7 +50,7 @@ try {
     .map(document => document.toJS())
     .filter(document => document !== null && document !== undefined);
 
-  const token = await serviceToken(trim(core.getInput("auth-url")), "catalog-worker");
+  const token = await serviceToken(trim(core.getInput("auth-url")), "catalog");
   core.setSecret(token);
   const response = await fetch(
     `${trim(core.getInput("catalog-url"))}/api/v1/catalog/locations/${encodeURIComponent(locationId)}/documents`,
@@ -63,7 +63,7 @@ try {
   );
   const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
-    throw new Error(`catalog-worker: HTTP ${response.status}${body.error ? `\n${body.error}` : ""}`);
+    throw new Error(`catalog: HTTP ${response.status}${body.error ? `\n${body.error}` : ""}`);
   }
 
   for (const key of ["created", "updated", "deleted", "unchanged"]) {

@@ -17,7 +17,7 @@
 </div>
 <br />
 
-A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog-worker token, so the calling job needs `permissions: id-token: write` and no stored secret.
+A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog token, so the calling job needs `permissions: id-token: write` and no stored secret.
 
 ```yaml
 - uses: storm-software/action-catalog-sync@main
@@ -82,7 +82,7 @@ A GitHub Action used by Storm Software repositories to sync their `catalog-info.
 - Pushes a repository's `catalog-info.yaml` to the Storm Software catalog as
   one location's complete set of descriptors (created, updated, deleted)
 - No stored secrets: the run's GitHub OIDC token is exchanged for a
-  short-lived catalog-worker token
+  short-lived catalog token
 - Multi-document YAML files (`---` separated) are supported
 - A refused sync is a warning by default, so it never fails a release unless
   you ask it to
@@ -108,7 +108,7 @@ jobs:
 
 ## Prerequisites
 
-1. **A catalog location for the repository.** Register it in catalog-worker's
+1. **A catalog location for the repository.** Register it in catalog's
    `LOCATIONS` (`apps/catalog/src/locations.ts` in storm-dev) and name this
    repository as a pusher. Its id is the `location-id` input. Runs from any
    other repository are refused.
@@ -123,7 +123,7 @@ jobs:
 | `location-id`   | yes      |                                            | The catalog location this repository pushes.                                          |
 | `file`          | no       | `catalog-info.yaml`                        | Path to the catalog descriptor file.                                                  |
 | `fail-on-error` | no       | `false`                                    | Fail the step when the sync is refused or errors, instead of only emitting a warning. |
-| `catalog-url`   | no       | `https://catalog-worker.stormsoftware.com` | Base URL of catalog-worker.                                                           |
+| `catalog-url`   | no       | `https://catalog.stormsoftware.com`        | Base URL of catalog.                                                           |
 | `auth-url`      | no       | `https://stormsoftware.com/api/v1/auth`    | Base URL of the auth issuer that exchanges the OIDC token.                            |
 
 ## Outputs
@@ -160,11 +160,11 @@ file never orphans what the code still declares:
 
 1. Requests a GitHub OIDC token with the auth issuer as its audience.
 2. Exchanges it at `<auth-url>/service/token/github` for a token scoped to
-   `catalog-worker`.
+   `catalog`.
 3. Parses every YAML document in `file` (empty documents are dropped).
 4. Sends them with `PUT <catalog-url>/api/v1/catalog/locations/<location-id>/documents`.
    An unchanged file is a no-op. A refused one leaves the catalog as it was,
-   and catalog-worker shows the reason on the location.
+   and catalog shows the reason on the location.
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
 <br />
