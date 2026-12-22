@@ -10,14 +10,14 @@
 <div align="center">
 <b>
 <a href="https://stormsoftware.com" target="_blank">Website</a>  •
-<a href="https://github.com/storm-software/actions-devenv-setup" target="_blank">GitHub</a>  •
+<a href="https://github.com/storm-software/action-catalog-sync" target="_blank">GitHub</a>  •
 <a href="https://discord.gg/MQ6YVzakM5">Discord</a>  •  <a href="https://stormstack.github.io/stormstack/" target="_blank">Docs</a>  •  <a href="https://stormsoftware.com/contact" target="_blank">Contact</a>  •
-<a href="https://github.com/storm-software/actions-devenv-setup/issues/new?assignees=&labels=bug&template=bug-report.yml&title=Bug Report%3A+">Report a Bug</a>
+<a href="https://github.com/storm-software/action-catalog-sync/issues/new?assignees=&labels=bug&template=bug-report.yml&title=Bug Report%3A+">Report a Bug</a>
 </b>
 </div>
 <br />
 
-A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog-worker token, so the calling job needs `permissions: id-token: write` and no stored secret.
+A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog token, so the calling job needs `permissions: id-token: write` and no stored secret.
 
 ```yaml
 - uses: storm-software/action-catalog-sync@main
@@ -42,7 +42,7 @@ A GitHub Action used by Storm Software repositories to sync their `catalog-info.
 <br />
 
 <div align="center">
-<a href="https://github.com/storm-software/actions-devenv-setup">Be sure to ⭐ this repository on GitHub so you can keep up to date on any daily progress!</a>
+<a href="https://github.com/storm-software/action-catalog-sync">Be sure to ⭐ this repository on GitHub so you can keep up to date on any daily progress!</a>
 </div>
 
 <br />
@@ -53,6 +53,12 @@ A GitHub Action used by Storm Software repositories to sync their `catalog-info.
 ## Table of Contents
 
 - [Quick Features](#quick-features)
+- [Usage](#usage)
+  - [Prerequisites](#prerequisites)
+  - [Inputs](#inputs)
+  - [Outputs](#outputs)
+  - [Generated catalogs](#generated-catalogs)
+  - [How it works](#how-it-works)
 - [Getting Started](#getting-started)
   - [Build](#build)
   - [Development Server](#development-server)
@@ -73,13 +79,92 @@ A GitHub Action used by Storm Software repositories to sync their `catalog-info.
 
 # Quick Features
 
-A GitHub Action used by Storm Software repositories to sync their `catalog-info.yaml` to the Storm Software catalog. It exchanges the run's OIDC token for a catalog-worker token, so the calling job needs `permissions: id-token: write` and no stored secret.
+- Pushes a repository's `catalog-info.yaml` to the Storm Software catalog as
+  one location's complete set of descriptors (created, updated, deleted)
+- No stored secrets: the run's GitHub OIDC token is exchanged for a
+  short-lived catalog token
+- Multi-document YAML files (`---` separated) are supported
+- A refused sync is a warning by default, so it never fails a release unless
+  you ask it to
+
+<div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
+<br />
+
+# Usage
 
 ```yaml
-- uses: storm-software/action-catalog-sync@main
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # required: the OIDC token is the only credential
+    steps:
+      - uses: actions/checkout@v6
+      - uses: storm-software/action-catalog-sync@main
+        with:
+          location-id: <catalog location id>
+```
+
+## Prerequisites
+
+1. **A catalog location for the repository.** Register it in catalog's
+   `LOCATIONS` (`apps/catalog/src/locations.ts` in storm-dev) and name this
+   repository as a pusher. Its id is the `location-id` input. Runs from any
+   other repository are refused.
+2. **`id-token: write`** on the calling job. Without it GitHub won't issue the
+   OIDC token and the sync can't authenticate.
+3. **A checked-out `catalog-info.yaml`** (or the file named by `file`).
+
+## Inputs
+
+| Input           | Required | Default                                    | Description                                                                           |
+| --------------- | -------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `location-id`   | yes      |                                            | The catalog location this repository pushes.                                          |
+| `file`          | no       | `catalog-info.yaml`                        | Path to the catalog descriptor file.                                                  |
+| `fail-on-error` | no       | `false`                                    | Fail the step when the sync is refused or errors, instead of only emitting a warning. |
+| `catalog-url`   | no       | `https://catalog.stormsoftware.com` | Base URL of catalog.                                                           |
+| `auth-url`      | no       | `https://stormsoftware.com/api/v1/auth`    | Base URL of the auth issuer that exchanges the OIDC token.                            |
+
+## Outputs
+
+| Output      | Description                           |
+| ----------- | ------------------------------------- |
+| `created`   | Number of descriptors created.        |
+| `updated`   | Number of descriptors updated.        |
+| `deleted`   | Number of descriptors deleted.        |
+| `unchanged` | Number of descriptors left unchanged. |
+
+## Generated catalogs
+
+The pushed file is the location's **whole** set of descriptors. Anything it no
+longer lists is deleted, including the secrets, flags and service users the
+catalog creates from it. When `catalog-info.yaml` is generated from code,
+regenerate it before syncing and skip the sync if generation fails, so a stale
+file never orphans what the code still declares:
+
+```yaml
+- name: Generate the software catalog
+  id: catalog
+  continue-on-error: true
+  run: npx nx run <root project>:catalog
+
+- name: Sync the software catalog
+  if: steps.catalog.outcome == 'success'
+  uses: storm-software/action-catalog-sync@main
   with:
     location-id: <catalog location id>
 ```
+
+## How it works
+
+1. Requests a GitHub OIDC token with the auth issuer as its audience.
+2. Exchanges it at `<auth-url>/service/token/github` for a token scoped to
+   `catalog`.
+3. Parses every YAML document in `file` (empty documents are dropped).
+4. Sends them with `PUT <catalog-url>/api/v1/catalog/locations/<location-id>/documents`.
+   An unchanged file is a no-op. A refused one leaves the catalog as it was,
+   and catalog shows the reason on the location.
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
 <br />
@@ -154,14 +239,14 @@ projects.
 
 # Roadmap
 
-See the [open issues](https://github.com/storm-software/actions-devenv-setup/issues) for a
+See the [open issues](https://github.com/storm-software/action-catalog-sync/issues) for a
 list of proposed features (and known issues).
 
-- [Top Feature Requests](https://github.com/storm-software/actions-devenv-setup/issues?q=label%3Aenhancement+is%3Aopen+sort%3Areactions-%2B1-desc)
+- [Top Feature Requests](https://github.com/storm-software/action-catalog-sync/issues?q=label%3Aenhancement+is%3Aopen+sort%3Areactions-%2B1-desc)
   (Add your votes using the 👍 reaction)
-- [Top Bugs](https://github.com/storm-software/actions-devenv-setup/issues?q=is%3Aissue+is%3Aopen+label%3Abug+sort%3Areactions-%2B1-desc)
+- [Top Bugs](https://github.com/storm-software/action-catalog-sync/issues?q=is%3Aissue+is%3Aopen+label%3Abug+sort%3Areactions-%2B1-desc)
   (Add your votes using the 👍 reaction)
-- [Newest Bugs](https://github.com/storm-software/actions-devenv-setup/issues?q=is%3Aopen+is%3Aissue+label%3Abug)
+- [Newest Bugs](https://github.com/storm-software/action-catalog-sync/issues?q=is%3Aopen+is%3Aissue+label%3Abug)
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
 <br />
@@ -184,7 +269,7 @@ Please try to create bug reports that are:
 Please adhere to this project's [code of conduct](.github/CODE_OF_CONDUCT.md).
 
 You can use
-[markdownlint-cli](https://github.com/storm-software/actions-devenv-setup/markdownlint-cli)
+[markdownlint-cli](https://github.com/storm-software/action-catalog-sync/markdownlint-cli)
 to check for common markdown style inconsistency.
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
@@ -195,7 +280,7 @@ to check for common markdown style inconsistency.
 Reach out to the maintainer at one of the following places:
 
 - [Contact](https://stormsoftware.com/contact)
-- [GitHub discussions](https://github.com/storm-software/actions-devenv-setup/discussions)
+- [GitHub discussions](https://github.com/storm-software/action-catalog-sync/discussions)
 - <contact@stormsoftware.com>
 
 <div align="right">[ <a href="#table-of-contents">Back to top ▲</a> ]</div>
@@ -223,7 +308,7 @@ Thanks goes to these wonderful people
 <table>
   <tbody>
     <tr>
-      <td align="center" valign="top" width="14.28%"><a href="http://www.sullypat.com/"><img src="https://avatars.githubusercontent.com/u/99053093?v=4?s=100" width="100px;" alt="Patrick Sullivan"/><br /><sub><b>Patrick Sullivan</b></sub></a><br /><a href="#design-sullivanpj" title="Design">🎨</a> <a href="https://github.com/storm-software/actions-devenv-setup/commits?author=sullivanpj" title="Code">💻</a> <a href="#tool-sullivanpj" title="Tools">🔧</a> <a href="https://github.com/storm-software/actions-devenv-setup/commits?author=sullivanpj" title="Documentation">📖</a> <a href="https://github.com/storm-software/actions-devenv-setup/commits?author=sullivanpj" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="http://www.sullypat.com/"><img src="https://avatars.githubusercontent.com/u/99053093?v=4?s=100" width="100px;" alt="Patrick Sullivan"/><br /><sub><b>Patrick Sullivan</b></sub></a><br /><a href="#design-sullivanpj" title="Design">🎨</a> <a href="https://github.com/storm-software/action-catalog-sync/commits?author=sullivanpj" title="Code">💻</a> <a href="#tool-sullivanpj" title="Tools">🔧</a> <a href="https://github.com/storm-software/action-catalog-sync/commits?author=sullivanpj" title="Documentation">📖</a> <a href="https://github.com/storm-software/action-catalog-sync/commits?author=sullivanpj" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://tylerbenning.com/"><img src="https://avatars.githubusercontent.com/u/7265547?v=4?s=100" width="100px;" alt="Tyler Benning"/><br /><sub><b>Tyler Benning</b></sub></a><br /><a href="#design-tbenning" title="Design">🎨</a></td>
       <td align="center" valign="top" width="14.28%"><a href="http://stormsoftware.com"><img src="https://avatars.githubusercontent.com/u/149802440?v=4?s=100" width="100px;" alt="Stormie"/><br /><sub><b>Stormie</b></sub></a><br /><a href="#maintenance-stormie-bot" title="Maintenance">🚧</a></td>
     </tr>
